@@ -39,6 +39,12 @@ import rosidl_parser.definition
 import rosidl_runtime_py.utilities
 import yaml
 
+try:
+    import zstandard
+    has_zstd = True
+except:
+    has_zstd = False
+
 from . import api
 from . common import PATH_TYPES, ConsolePrinter, MatchMarkers, memoize
 
@@ -86,6 +92,8 @@ context = None
 ## rclpy.executors.Executor instance
 executor = None
 
+
+ZSTD_MAGIC = b'\x28\xb5\x2f\xfd'
 
 
 class ROS2Bag(api.BaseBag):
@@ -336,8 +344,11 @@ PRAGMA synchronous=NORMAL;
             try:
                 cls = msgtypes.get(typename) or \
                       msgtypes.setdefault(typename, get_message_class(typename))
-                if raw: msg = (typename, row["data"], typehash or None, cls)
-                else:   msg = rclpy.serialization.deserialize_message(row["data"], cls)
+                data = row["data"]
+                if has_zstd and data[:4] == ZSTD_MAGIC:
+                    data = zstandard.decompress(data)
+                if raw: msg = (typename, data, typehash or None, cls)
+                else:   msg = rclpy.serialization.deserialize_message(data, cls)
             except Exception as e:
                 reportfunc = ConsolePrinter.error if self._stop_on_error else ConsolePrinter.warn
                 reportfunc("Error loading type %s in topic %s: %%s" % (typename, topic),
@@ -968,6 +979,8 @@ def deserialize_message(raw, cls_or_typename):
     """Returns ROS2 message or service request/response instantiated from serialized binary."""
     cls = cls_or_typename
     if isinstance(cls, str): cls = get_message_class(cls)
+    if has_zstd and raw[:4] == ZSTD_MAGIC:
+        raw = zstandard.decompress(raw)
     return rclpy.serialization.deserialize_message(raw, cls)
 
 

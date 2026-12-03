@@ -503,7 +503,7 @@ class McapBag(api.BaseBag):
                                         channel.metadata["offered_qos_profiles"], e)
 
             self._topics.setdefault(topickey, 0)
-            self._topics[topickey] += summary.statistics.channel_message_counts[cid]
+            self._topics[topickey] += summary.statistics.channel_message_counts.get(cid, 0)
             self._typedefs[typekey] = typedef
             defhashes[typedef] = typehash
             for t, d in subtypedefs.items():  # Populate subtype definitions and hashes
