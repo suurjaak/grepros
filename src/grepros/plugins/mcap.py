@@ -8,7 +8,7 @@ Released under the BSD License.
 
 @author      Erki Suurjaak
 @created     14.10.2022
-@modified    21.04.2024
+@modified    04.12.2026
 ------------------------------------------------------------------------------
 """
 ## @namespace grepros.plugins.mcap

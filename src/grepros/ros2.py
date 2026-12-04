@@ -8,7 +8,7 @@ Released under the BSD License.
 
 @author      Erki Suurjaak
 @created     02.11.2021
-@modified    20.11.2024
+@modified    04.12.2026
 ------------------------------------------------------------------------------
 """
 ## @namespace grepros.ros2
@@ -39,14 +39,8 @@ import rosidl_parser.definition
 import rosidl_runtime_py.utilities
 import yaml
 
-try:
-    import zstandard
-    has_zstd = True
-except:
-    has_zstd = False
-
 from . import api
-from . common import PATH_TYPES, ConsolePrinter, MatchMarkers, memoize
+from . common import PATH_TYPES, ConsolePrinter, Decompressor, MatchMarkers, memoize, zstandard
 
 
 ## Bagfile extensions to seek
@@ -92,8 +86,6 @@ context = None
 ## rclpy.executors.Executor instance
 executor = None
 
-
-ZSTD_MAGIC = b'\x28\xb5\x2f\xfd'
 
 
 class ROS2Bag(api.BaseBag):
@@ -344,11 +336,12 @@ PRAGMA synchronous=NORMAL;
             try:
                 cls = msgtypes.get(typename) or \
                       msgtypes.setdefault(typename, get_message_class(typename))
-                data = row["data"]
-                if has_zstd and data[:4] == ZSTD_MAGIC:
-                    data = zstandard.decompress(data)
-                if raw: msg = (typename, data, typehash or None, cls)
-                else:   msg = rclpy.serialization.deserialize_message(data, cls)
+                mdata = row["data"]
+                if zstandard and mdata.startswith(Decompressor.ZSTD_MAGIC):
+                    try: mdata = zstandard.decompress(mdata)
+                    except Exception: pass
+                if raw: msg = (typename, mdata, typehash or None, cls)
+                else:   msg = rclpy.serialization.deserialize_message(mdata, cls)
             except Exception as e:
                 reportfunc = ConsolePrinter.error if self._stop_on_error else ConsolePrinter.warn
                 reportfunc("Error loading type %s in topic %s: %%s" % (typename, topic),
@@ -979,8 +972,9 @@ def deserialize_message(raw, cls_or_typename):
     """Returns ROS2 message or service request/response instantiated from serialized binary."""
     cls = cls_or_typename
     if isinstance(cls, str): cls = get_message_class(cls)
-    if has_zstd and raw[:4] == ZSTD_MAGIC:
-        raw = zstandard.decompress(raw)
+    if zstandard and raw.startswith(Decompressor.ZSTD_MAGIC):
+        try: raw = zstandard.decompress(raw)
+        except Exception: pass
     return rclpy.serialization.deserialize_message(raw, cls)
 
 

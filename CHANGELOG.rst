@@ -2,6 +2,10 @@
 Changelog for package grepros
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+1.3.1 (2026-12-04)
+-------------------
+* fix reading MCAP bags with empty topics, support message-level compression in ROS2 (pull request #4)
+
 1.3.0 (2026-02-14)
 -------------------
 * fix using ROS1 duration fields as uint32 instead of int32
