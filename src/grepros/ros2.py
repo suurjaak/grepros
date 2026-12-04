@@ -333,25 +333,26 @@ PRAGMA synchronous=NORMAL;
                 typehash = typehashes[typename] = next(selector, None)
             else: typehash = typehashes[typename]
 
-            try:
-                cls = msgtypes.get(typename) or \
-                      msgtypes.setdefault(typename, get_message_class(typename))
-                mdata = row["data"]
-                if zstandard and mdata.startswith(Decompressor.ZSTD_MAGIC):
-                    try: mdata = zstandard.decompress(mdata)
-                    except Exception: pass
-                if raw: msg = (typename, mdata, typehash or None, cls)
-                else:   msg = rclpy.serialization.deserialize_message(mdata, cls)
-            except Exception as e:
-                reportfunc = ConsolePrinter.error if self._stop_on_error else ConsolePrinter.warn
-                reportfunc("Error loading type %s in topic %s: %%s" % (typename, topic),
-                           "message class not found." if cls is None else e,
-                           __once=not self._stop_on_error)
-                if self._stop_on_error: raise
-                if raw: msg = (typename, row["data"], typehash or None, msgtypes.get(typename))
-                elif set(n for n, c in msgtypes.items() if c is None) == topicset:
-                    break  # for row
-                continue  # for row
+            cls = msgtypes.get(typename) or \
+                  msgtypes.setdefault(typename, get_message_class(typename))
+            mdata = row["data"]
+            if zstandard and mdata.startswith(Decompressor.ZSTD_MAGIC):
+                try: mdata = zstandard.decompress(mdata)
+                except Exception: pass
+
+            if raw: msg = (typename, mdata, typehash or None, cls)
+            else:
+                try:
+                    msg = rclpy.serialization.deserialize_message(mdata, cls)
+                except Exception as e:
+                    reportfunc = ConsolePrinter.error if self._stop_on_error else ConsolePrinter.warn
+                    reportfunc("Error loading type %s in topic %s: %%s" % (typename, topic),
+                               "message class not found." if cls is None else e,
+                               __once=not self._stop_on_error)
+                    if self._stop_on_error: raise
+                    if set(n for n, c in msgtypes.items() if c is None) == topicset:
+                        break  # for row
+                    continue  # for row
             stamp = rclpy.time.Time(nanoseconds=row["timestamp"])
 
             api.TypeMeta.make(msg, topic, self)
