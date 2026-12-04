@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">grepros<span id="projectnumber">&#160;1.3.0</span>
+   <div id="projectname">grepros<span id="projectnumber">&#160;1.3.1</span>
    </div>
    <div id="projectbrief">grep for ROS bag files and live topics</div>
   </td>
@@ -108,7 +108,7 @@ $(document).ready(function(){initNavTree('mcap_8py_source.html',''); initResizab
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="stringliteral"></span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="stringliteral">@author      Erki Suurjaak</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="stringliteral">@created     14.10.2022</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="stringliteral">@modified    21.04.2024</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="stringliteral">@modified    04.12.2026</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="stringliteral">------------------------------------------------------------------------------</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="stringliteral">&quot;&quot;&quot;</span></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
@@ -646,7 +646,7 @@ $(document).ready(function(){initNavTree('mcap_8py_source.html',''); initResizab
 <div class="line"><a id="l00503" name="l00503"></a><span class="lineno">  503</span>                                        channel.metadata[<span class="stringliteral">&quot;offered_qos_profiles&quot;</span>], e)</div>
 <div class="line"><a id="l00504" name="l00504"></a><span class="lineno">  504</span> </div>
 <div class="line"><a id="l00505" name="l00505"></a><span class="lineno">  505</span>            self.<a class="code hl_variable" href="classgrepros_1_1plugins_1_1mcap_1_1_mcap_bag.html">_topics</a>.setdefault(topickey, 0)</div>
-<div class="line"><a id="l00506" name="l00506"></a><span class="lineno">  506</span>            self.<a class="code hl_variable" href="classgrepros_1_1plugins_1_1mcap_1_1_mcap_bag.html">_topics</a>[topickey] += summary.statistics.channel_message_counts[cid]</div>
+<div class="line"><a id="l00506" name="l00506"></a><span class="lineno">  506</span>            self.<a class="code hl_variable" href="classgrepros_1_1plugins_1_1mcap_1_1_mcap_bag.html">_topics</a>[topickey] += summary.statistics.channel_message_counts.get(cid, 0)</div>
 <div class="line"><a id="l00507" name="l00507"></a><span class="lineno">  507</span>            self.<a class="code hl_variable" href="classgrepros_1_1plugins_1_1mcap_1_1_mcap_bag.html">_typedefs</a>[typekey] = typedef</div>
 <div class="line"><a id="l00508" name="l00508"></a><span class="lineno">  508</span>            defhashes[typedef] = typehash</div>
 <div class="line"><a id="l00509" name="l00509"></a><span class="lineno">  509</span>            <span class="keywordflow">for</span> t, d <span class="keywordflow">in</span> subtypedefs.items():  <span class="comment"># Populate subtype definitions and hashes</span></div>
@@ -942,7 +942,7 @@ $(document).ready(function(){initNavTree('mcap_8py_source.html',''); initResizab
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_0d8d2c83378af3dbf8497b689631bb64.html">grepros</a></li><li class="navelem"><a class="el" href="dir_199f83258ee944f6e188e38decdaff0e.html">plugins</a></li><li class="navelem"><a class="el" href="mcap_8py.html">mcap.py</a></li>
-    <li class="footer">Generated on Sat Feb 14 2026 16:03:24 for grepros by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+    <li class="footer">Generated on Fri Dec 4 2026 16:10:43 for grepros by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
   </ul>
 </div>
 </body>
