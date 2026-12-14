@@ -8,7 +8,7 @@ Released under the BSD License.
 
 @author      Erki Suurjaak
 @created     23.10.2021
-@modified    21.04.2024
+@modified    14.12.2026
 ------------------------------------------------------------------------------
 """
 from __future__ import print_function
@@ -29,13 +29,14 @@ def readfile(path):
     with open(os.path.join(root, path), encoding="utf-8") as f: return f.read()
 
 def get_description():
-    """Returns package description from README."""
+    """Returns package description from README if available."""
     LINK_RGX = r"\[([^\]]+)\]\(([^\)]+)\)"  # 1: content in [], 2: content in ()
     KEEP = ("ftp://", "http://", "https://", "www.")
     # Unwrap local links like [Page link](#page-link) and [DETAIL.md](doc/DETAIL.md)
     repl = lambda m: m.group(0 if any(map(m.group(2).startswith, KEEP)) else
                              1 if m.group(2).startswith("#") else 2)
-    return re.sub(LINK_RGX, repl, readfile("README.md"))
+    try: return re.sub(LINK_RGX, repl, readfile("README.md"))
+    except Exception: return ""
 
 def get_version():
     """Returns package current version number from source code."""

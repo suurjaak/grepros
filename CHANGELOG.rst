@@ -2,6 +2,10 @@
 Changelog for package grepros
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+1.3.2 (2026-12-14)
+-------------------
+* fix error on colcon symlink build (issue #5)
+
 1.3.1 (2026-12-04)
 -------------------
 * fix reading MCAP bags with empty topics, support message-level compression in ROS2 (pull request #4)
